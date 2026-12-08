@@ -1,0 +1,25 @@
+#!name=北京交通 去开屏广告
+#!desc=屏蔽「北京交通」App 的开屏图片广告：清空 AdConfigIOS.json 里的广告配置，并兜底拦截广告图。开屏不再有 3 秒倒计时遮挡。
+#!author=本地生成
+#!category=去广告
+#!date=2026-12-08
+#!version=3
+#!loon_version=3.5.1(983)
+
+[Argument]
+splash = switch,true,tag=关闭开屏广告
+
+[Rule]
+# 备选方案 A（不用 MITM）：想彻底断掉广告图请求，取消下面这行注释，同时把 [Rewrite] 里图片那条关掉
+# URL-REGEX,^https?:\/\/wx\.jtw\.beijing\.gov\.cn\/static\/images\/ads\/,REJECT
+
+[Rewrite]
+# 关键：把广告配置清空。App 拿到空 url 就不再展示开屏广告，也就没有 3 秒倒计时遮挡
+# 同时覆盖会 302 的 /AdConfigIOS.json 和跳转后的 /static/AdConfigIOS.json
+response if ${splash} == true && ${url} ~= /^https?:\/\/wx\.jtw\.beijing\.gov\.cn\/(?:static\/)?AdConfigIOS\.json(?:\?|$)/ then response.body.mock("json", `{"url":"","link":""}`, 200)
+
+# 兜底：万一 App 直接请求广告图，返回 1×1 透明图（不再显示旧缓存的广告）
+request if ${splash} == true && ${url} ~= /^https?:\/\/wx\.jtw\.beijing\.gov\.cn\/static\/images\/ads\// then reject_img(200)
+
+[MITM]
+hostname = wx.jtw.beijing.gov.cn

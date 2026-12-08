@@ -1,0 +1,89 @@
+#!name=京东去广告与界面极致精简
+#!desc=转换自 Hey-sayiwanna/Surge-Modules JDPure v18（Loon 18.3 版）。京东与京东外卖均生效。内置请求头剥离修复，商品详情页正常。新增三组开关：广告请求拦截、界面精简、日志与埋点；另保留顶栏/钱包三项外观开关。
+#!author=Hey-sayiwanna (Loon转换)
+#!homepage=https://github.com/Hey-sayiwanna/Surge-Modules
+#!icon=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/JD.png
+#!category=去广告
+#!date=2026-12-08
+#!version=18.3
+#!loon_version=3.5.1(983)
+
+[Argument]
+ad = switch,true,tag=广告请求拦截,desc=关闭后首页/秒送的活动位、DSP 广告接口会恢复
+ui = switch,true,tag=界面精简,desc=关闭后弹窗、气泡、角标、搜索热词等入口会恢复
+log = switch,true,tag=日志与埋点,desc=关闭后行为上报、性能监控等请求放行（更省电的反而是一直开）
+顶栏保留特价 = switch,true,tag=顶栏保留特价,desc=开启后首页顶栏保留「特价」入口
+顶栏保留新品 = switch,false,tag=顶栏保留新品,desc=开启后首页顶栏增加「新品」入口
+我的保留钱包 = switch,false,tag=我的保留钱包,desc=开启后「我的」页保留钱包栏（白条/金条等）
+
+[Rule]
+# 说明：Loon 的 [Rule] 段不能引用插件参数，所以下面这些域名/协议级拦截没有开关，需要停用只能在行首加 #
+# 阻断 QUIC（走 QUIC 会绕过 MITM，导致上面的 Rewrite 和脚本失效）
+AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,jddj.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,360buyimg.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,360buy.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,3.cn),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,jdcloud.com),(PROTOCOL,QUIC)),REJECT
+
+# 京东自己的 DNS / HTTPDNS，拦掉可以避免广告域名被解析重定向
+DOMAIN,dns.jd.com,REJECT
+DOMAIN,httpdns.jdcloud.com,REJECT
+IP-CIDR,101.124.19.122/32,REJECT,no-resolve
+IP-CIDR,103.224.222.208/32,REJECT,no-resolve
+IP-CIDR,106.39.206.21/32,REJECT,no-resolve
+IP-CIDR,106.39.206.25/32,REJECT,no-resolve
+IP-CIDR,106.39.206.70/32,REJECT,no-resolve
+IP-CIDR6,2402:db40:5100:1011::5/128,REJECT,no-resolve
+
+# 纯广告 / 追踪域名
+DOMAIN-SUFFIX,jddebug.com,REJECT
+DOMAIN-SUFFIX,jzt.jd.com,REJECT
+DOMAIN-SUFFIX,img-x.jd.com,REJECT
+DOMAIN-SUFFIX,c-nfa.jd.com,REJECT
+DOMAIN-SUFFIX,cm.jd.com,REJECT
+DOMAIN-SUFFIX,ad.3.cn,REJECT
+DOMAIN-SUFFIX,bdsp.x.jd.com,REJECT
+DOMAIN-SUFFIX,bdsp-x.jd.com,REJECT
+DOMAIN-SUFFIX,dsp-x.jd.com,REJECT
+DOMAIN-SUFFIX,jd.c-ptsp.com.cn,REJECT
+DOMAIN-SUFFIX,janapi.jd.com,REJECT
+
+[Rewrite]
+# ★ 这一条必须一直开：剥离京东 16.2+ 的响应加密协商头（j-e-c）与字典压缩协商头（available-dictionary）
+# 用 Loon 原生 header-del 实现，等价于原 Surge 模块的 [Header Rewrite]，不需要本地 js
+^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del j-e-c J-E-C j-e-h J-E-H available-dictionary Available-Dictionary
+
+# —— 广告请求拦截（开关：广告请求拦截）——
+request if ${ad} == true && ${url} ~= /^https?:\/\/sh\.jd\.com\/j\// then reject(200)
+request if ${ad} == true && ${url} ~= /^https?:\/\/ccc-x\.jd\.com\/dsp\// then reject(200)
+request if ${ad} == true && ${url} ~= /^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=cfc_traces(?:&|$)/ then reject(200)
+request if ${ad} == true && ${url} ~= /^https?:\/\/pro\.m\.jd\.com\/mall\/active\/3LdUeBmbQLYm1FK7rnv7E2tLuNLS\// then reject(200)
+
+# —— 界面精简（开关：界面精简）——
+request if ${ui} == true && ${url} ~= /^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*)(?:&|$)/ then reject(200)
+request if ${ui} == true && ${url} ~= /^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=cornerCarousel(?:&|$)/ then reject(200)
+request if ${ui} == true && ${url} ~= /^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=getBubbleInfo(?:&|$)/ then reject(200)
+request if ${ui} == true && ${url} ~= /^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=searchBoxWord(?:&|$)/ then reject(200)
+request if ${ui} == true && ${url} ~= /^https?:\/\/color\.jddj\.com\/client\.action\?(?:.*&)?functionId=search_recommendRanking(?:&|$)/ then reject(200)
+request if ${ui} == true && ${url} ~= /^https?:\/\/storage\.jd\.com\/appcms\/\d+homeLabel\w*\.json/ then reject(200)
+request if ${ui} == true && ${url} ~= /^https?:\/\/storage\.360buyimg\.com\/appcartsoa\/(?:client\/cart_egg_entry|datataro)\.json/ then reject(200)
+
+# —— 日志与埋点（开关：日志与埋点）——
+request if ${log} == true && ${url} ~= /^https?:\/\/(?:mars\.jd\.com\/log\/|uranus\.jd\.com\/log\/|saturn\.jd\.com\/log\/|perf(?:-lite)?\.m\.jd\.com\/app_monitor\/|ex\.m\.jd\.com\/exception_monitor\/|cactus\.jd\.com\/behavior_report|h5speed\.m\.jd\.com\/(?:v\d+|event)\/|cltm\.jd\.com\/event\/|anti-sdk-report\.m\.jd\.com\/|dsap\.jd\.com\/api\/v\d+\/websdk\/report|mllog\.jd\.com\/|policy\.jd\.com\/m\/log\/|sgm-w\.jd\.com\/h5|talos-transfer\.jd\.com\/upload)/ then reject(200)
+
+[Script]
+# 核心响应净化（原作者脚本，远程加载，无需本地文件；脚本行没有开关）
+http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|queryWechatDomainActivity_jsf)(?:&|$) script-path=https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.v17.js, requires-body=true, timeout=15, tag=JDPure-Core, argument=顶栏保留特价={顶栏保留特价}&顶栏保留新品={顶栏保留新品}&我的保留钱包={我的保留钱包}
+
+# 本地「去广告设置」页面
+http-request ^https?:\/\/pro\.m\.jd\.com\/jdpure\/ script-path=https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.v17.js, requires-body=true, timeout=10, tag=JDPure-Settings, argument=顶栏保留特价={顶栏保留特价}&顶栏保留新品={顶栏保留新品}&我的保留钱包={我的保留钱包}
+
+# H5 活动页（秒送购物页 / 新品页）
+http-response ^https?:\/\/(?:pro|h5static)\.m\.jd\.com\/mall\/active\/(?:3qiRpDyYgnnYFbuzuTatBgbKdtFr|3ejBfFZtaQMQ4RYpBxHekmm9vyrs)\/ script-path=https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.v17.js, requires-body=true, timeout=10, tag=JDPure-H5, argument=顶栏保留特价={顶栏保留特价}&顶栏保留新品={顶栏保留新品}&我的保留钱包={我的保留钱包}
+
+[Host]
+*.jddebug.com = 0.0.0.0
+
+[MITM]
+hostname = api.m.jd.com, beta-api.m.jd.com, api-ai.jd.com, color.jddj.com, pro.m.jd.com, h5static.m.jd.com, storage.jd.com, storage.360buyimg.com, mars.jd.com, sh.jd.com, ccc-x.jd.com, uranus.jd.com, saturn.jd.com, perf.m.jd.com, perf-lite.m.jd.com, ex.m.jd.com, cactus.jd.com, h5speed.m.jd.com, cltm.jd.com, anti-sdk-report.m.jd.com, dsap.jd.com, mllog.jd.com, policy.jd.com, sgm-w.jd.com, talos-transfer.jd.com
