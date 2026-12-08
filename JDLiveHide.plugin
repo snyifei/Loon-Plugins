@@ -1,0 +1,23 @@
+#!name=京东商品页隐藏直播讲解
+#!desc=隐藏商品页的「直播讲解」浮层，并断开直播详情接口与两个拉流域名。可与 JDPure 同时启用，规则互不重叠。
+#!author=SNyifei
+#!icon=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/JD.png
+#!category=去广告
+#!date=2026-12-08
+#!version=1.0
+#!loon_version=3.5.1(983)
+
+[Rule]
+# 直播拉流域名，直接断开
+DOMAIN,zt-pull-ai.jdcloud.com,REJECT
+DOMAIN,jdpull-las.jd.com,REJECT
+
+[Rewrite]
+# 直播详情接口：直接断开连接，App 拿不到数据就不会渲染讲解浮层
+^https?:\/\/api\.m\.jd\.com\/client\.action\?(?:[^#]*&)?functionId=(?:liveBasicDetailV12010|liveSimpleDetailV1206)(?:&|$) reject
+
+# asyncWare 的补丁里如果带了「直播讲解」浮层，就把整段 liveInfo 删掉（等价于原写法 response-body-json-jq）
+response if ${url} ~= /^https?:\/\/api\.m\.jd\.com\/client\.action\?(?:[^#]*&)?functionId=asyncWare(?:&|$)/ then response.json.jq("if (.mergePatches | type) == \"array\" then .mergePatches |= map(if (.data.liveInfo.controlByLiveIcon.newfloatMsg.text? == \"直播讲解\" or .data.liveInfo.firstFloatMsg? == \"直播讲解\") then del(.data.liveInfo) else . end) else . end")
+
+[MITM]
+hostname = api.m.jd.com
