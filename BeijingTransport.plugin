@@ -2,10 +2,21 @@
 #!desc=屏蔽「北京交通」App 的开屏图片广告：清空 AdConfigIOS.json 里的广告配置，并兜底拦截广告图。开屏不再有 3 秒倒计时遮挡。
 #!author=SNyifei
 #!icon=https://raw.githubusercontent.com/snyifei/Loon-Plugins/main/icons/BeijingTransport.jpg
-#!category=去广告
-#!date=2026-12-08
-#!version=5
+#!tag=去广告
+#!date=2026-12-22
+#!version=6
 #!loon_version=3.5.1(983)
+
+# ==================== 更新记录 ====================
+# V1–V5  2026-12-08 及之前
+#   历史版本，当时未在插件内维护更新记录，具体改动无从追溯，此处不再补写。
+#   已知最终形态：清空 AdConfigIOS.json 广告配置 + 兜底拦截广告图，并补上了插件图标。
+#
+# V6  2026-12-22
+#   规则无改动。
+#   1. 插件内新增本更新记录，后续每次改动都会在此追加。
+#   2. 分类字段由 #!category 改为 Loon 官方字段 #!tag。
+# =================================================
 
 [Argument]
 splash = switch,true,tag=关闭开屏广告
