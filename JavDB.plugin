@@ -4,7 +4,7 @@
 #!icon = https://raw.githubusercontent.com/snyifei/Loon-Plugins/main/icons/JavDB.png
 #!tag = 去广告
 #!date = 2026-12-22
-#!version = 2.4
+#!version = 2.5
 
 # ==================== 更新记录 ====================
 # V1.0–V2.1  入库前历史版本，当时未在文件内记录，具体改动无从追溯，此处不再补写。
@@ -22,20 +22,24 @@
 #   规则无改动。补充官方图标（icons/JavDB.png，取自官网静态 CDN 120x120 Logo）。
 #
 # V2.4  2026-12-22
-#   修复两个偶发残留问题：
-#   1. 开屏广告偶发只显示空白画面但仍带倒计时——原规则只关了 enabled、清空 ad，
-#      漏掉倒计时时长字段 overtime，本次补设 overtime=0，并清空 feedback；
-#   2. 广告位偶发只剩占位空框（图片被拦后留下的 X 位）——原规则写死清空三个已知
-#      广告数组，未覆盖接口里可能新增的广告位；改为对 data.ads 下所有数组位通用
-#      清空，未知广告位一并移除，不再残留空框。
+#   1. 开屏广告偶发只显示空白画面但仍带倒计时：补设 countdown 字段 overtime=0；
+#   2. 对 data.ads 下所有数组位做通用清空，作为防御性加固（注：V2.2 本就是整包
+#      mock，未知广告位不会下发；偶发空框更可能来自本地旧广告缓存或 MITM 未命中，
+#      不能据此认定通用清空是空框的根因，此处表述以 V2.5 修正为准）。
+#
+# V2.5  2026-12-22
+#   撤销 V2.4 对 data.feedback 的清空：抓包核实 feedback 并非广告对象，只有意见
+#   反馈输入框的 placeholder 提示文案；清空它去不了广告，只会丢掉提示文案，极端
+#   情况下客户端未判空还可能异常。现改为原样保留 feedback，仅保留 overtime=0 的
+#   开屏倒计时修复。
 # =================================================
 
 [Rewrite]
 # 1. 清空广告总接口：data.ads 下所有数组位通用清空（含已知 index_top / magnets_top / web_magnets_top 及后续新增位）
 ^https?:\/\/apidd\.spthgb\.com\/api\/v1\/ads(\?.*)?$ response-body-json-jq '.data |= ((. // {}) | .enabled = false | .ads |= ((. // {}) | with_entries(if (.value | type) == "array" then .value = [] else .value end)))'
 
-# 2. 关闭开屏广告、启动公告与反馈入口（overtime=0 消除空白倒计时；feedback 一并清空）
-^https?:\/\/apidd\.spthgb\.com\/api\/v1\/startup(\?.*)?$ response-body-json-jq '.data |= ((. // {}) | .splash_ad |= ((. // {}) | .enabled=false | .ad=null | .overtime=0) | .settings |= ((. // {}) | .NOTICE="") | .feedback = {})'
+# 2. 关闭开屏广告与启动公告（overtime=0 消除空白倒计时；feedback 为反馈输入框占位文案，原样保留）
+^https?:\/\/apidd\.spthgb\.com\/api\/v1\/startup(\?.*)?$ response-body-json-jq '.data |= ((. // {}) | .splash_ad |= ((. // {}) | .enabled=false | .ad=null | .overtime=0) | .settings |= ((. // {}) | .NOTICE=""))'
 
 # 3. 隐藏影片详情页 VIP 横幅
 ^https?:\/\/apidd\.spthgb\.com\/api\/v4\/movies\/[^\/?]+(\?.*)?$ response-body-json-jq '.data.show_vip_banner = false'
