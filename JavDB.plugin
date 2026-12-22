@@ -1,0 +1,41 @@
+#!name = JavDB去广告
+#!desc = 屏蔽抓包中查到的全部广告、横幅、启动公告与激活上报：首页中部（index_top）、磁力页顶部（magnets_top / web_magnets_top）、开屏广告（splash_ad）、启动公告（NOTICE）、影片详情页 VIP 横幅（show_vip_banner）、个人页付费横幅（banner_type）、广告图片资源，以及激活上报日志。要求 Loon 3.2.4 及以上版本。
+#!author = SNyifei
+#!tag = 去广告
+#!date = 2026-12-22
+#!version = 2.2
+
+# ==================== 更新记录 ====================
+# V1.0–V2.1  入库前历史版本，当时未在文件内记录，具体改动无从追溯，此处不再补写。
+#
+# V2.2  2026-12-22
+#   首次入库仓库。既有规则保持不变：
+#   1. 清空广告总接口 index_top / magnets_top / web_magnets_top；
+#   2. 关闭开屏广告 splash_ad 与启动公告 NOTICE；
+#   3. 隐藏影片详情页 VIP 横幅 show_vip_banner；
+#   4. 隐藏个人中心付费横幅 banner_type；
+#   5. 拦截激活上报日志 logs/activated；
+#   6. 兜底拦截广告图片资源 tp.mllsh.com/.../ads/。
+# =================================================
+
+[Rewrite]
+# 1. 清空广告总接口（首页中部 index_top、磁力页顶部 magnets_top / web_magnets_top）
+^https?:\/\/apidd\.spthgb\.com\/api\/v1\/ads(\?.*)?$ mock-response-body data-type=text status-code=200 data="{"success":1,"action":null,"message":null,"data":{"enabled":false,"ads":{"index_top":[],"magnets_top":[],"web_magnets_top":[]}}}"
+
+# 2. 关闭开屏广告及启动公告
+^https?:\/\/apidd\.spthgb\.com\/api\/v1\/startup(\?.*)?$ response-body-json-jq '.data.splash_ad.enabled = false | .data.splash_ad.ad = null | .data.settings.NOTICE = ""'
+
+# 3. 隐藏影片详情页 VIP 横幅
+^https?:\/\/apidd\.spthgb\.com\/api\/v4\/movies\/[^\/?]+(\?.*)?$ response-body-json-jq '.data.show_vip_banner = false'
+
+# 4. 隐藏个人中心页付费横幅（banner_type: "payment"）
+^https?:\/\/apidd\.spthgb\.com\/api\/v1\/users(\?.*)?$ response-body-json-jq '.data.banner_type = null'
+
+# 5. 拦截激活统计日志上报
+^https?:\/\/apidd\.spthgb\.com\/api\/v2\/logs\/activated(\?.*)?$ mock-response-body data-type=text status-code=200 data="{"success":1,"action":null,"message":null,"data":null}"
+
+# 6. 兜底拦截所有广告图片资源（含开屏图、首页图、磁力页图）
+^https?:\/\/tp\.mllsh\.com\/[^\/]+\/ads\/ - reject-img
+
+[MITM]
+hostname = apidd.spthgb.com, tp.mllsh.com
