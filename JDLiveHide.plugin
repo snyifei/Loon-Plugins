@@ -2,10 +2,23 @@
 #!desc=隐藏商品页的「直播讲解」浮层，并断开直播详情接口与两个拉流域名。可与 JDPure 同时启用，规则互不重叠。
 #!author=SNyifei
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/JD.png
-#!category=去广告
-#!date=2026-12-08
-#!version=1.0
+#!tag=去广告
+#!date=2026-12-22
+#!version=1.1
 #!loon_version=3.5.1(983)
+
+# ==================== 更新记录 ====================
+# V1.0  2026-12-08
+#   首发。三处处理：
+#   1. 断开两个直播拉流域名 zt-pull-ai.jdcloud.com、jdpull-las.jd.com；
+#   2. reject 直播详情接口 liveBasicDetailV12010 / liveSimpleDetailV1206；
+#   3. 用 jq 把 asyncWare 补丁里带「直播讲解」的 liveInfo 整段删除。
+#
+# V1.1  2026-12-22
+#   规则无改动。
+#   1. 插件内新增本更新记录，后续每次改动都会在此追加。
+#   2. 分类字段由 #!category 改为 Loon 官方字段 #!tag。
+# =================================================
 
 [Rule]
 # 直播拉流域名，直接断开
