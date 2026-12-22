@@ -1,9 +1,10 @@
 #!name = JavDB去广告
 #!desc = 屏蔽抓包中查到的全部广告、横幅、启动公告与激活上报：首页中部（index_top）、磁力页顶部（magnets_top / web_magnets_top）、开屏广告（splash_ad）、启动公告（NOTICE）、影片详情页 VIP 横幅（show_vip_banner）、个人页付费横幅（banner_type）、广告图片资源，以及激活上报日志。要求 Loon 3.2.4 及以上版本。
 #!author = SNyifei
+#!icon = https://raw.githubusercontent.com/snyifei/Loon-Plugins/main/icons/JavDB.png
 #!tag = 去广告
 #!date = 2026-12-22
-#!version = 2.2
+#!version = 2.3
 
 # ==================== 更新记录 ====================
 # V1.0–V2.1  入库前历史版本，当时未在文件内记录，具体改动无从追溯，此处不再补写。
@@ -16,6 +17,9 @@
 #   4. 隐藏个人中心付费横幅 banner_type；
 #   5. 拦截激活上报日志 logs/activated；
 #   6. 兜底拦截广告图片资源 tp.mllsh.com/.../ads/。
+#
+# V2.3  2026-12-22
+#   规则无改动。补充官方图标（icons/JavDB.png，取自官网静态 CDN 120x120 Logo）。
 # =================================================
 
 [Rewrite]
