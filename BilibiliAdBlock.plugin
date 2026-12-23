@@ -1,0 +1,30 @@
+#!name=哔哩哔哩去广告
+#!desc=屏蔽首页「打开推送通知」弹窗，以及播放页底部「我要免流 / 大会员+15G专属流量」免流套餐推广横幅，不影响视频播放与账号功能。
+#!author=SNyifei
+#!tag=去广告
+#!date=2026-12-23
+#!version=1.0
+
+# ==================== 更新记录 ====================
+# V1.0  2026-12-23
+#   首发，基于本次抓包（324_1797986864436.har）确认的两个接口：
+#   1. 首页开启通知弹窗：api.bilibili.com/x/push/popup/setting
+#      响应 data.notify=true（title=打开推送通知，content=开启推送通知，及时获取消息提醒），
+#      将 notify 置 false 关闭该弹窗，其余字段原样保留。
+#   2. 播放页免流套餐横幅：gRPC 接口 bilibili.app.view.v1.View/TFInfo
+#      （经 app.bilibili.com / grpc.biliapi.net / app.biliapi.com / app.biliapi.net 调用），
+#      响应里携带「我要免流」按钮、推广链接 activity-new-freedata.html、
+#      标题「B站大会员+15G专属流量」、文案「首月低至1分钱，免流量畅玩B站」。
+#      把响应替换为空 gRPC 消息（5 字节全零）并置 grpc-status=0，App 解析到默认值，
+#      不再渲染该横幅。
+# =================================================
+
+[Rewrite]
+# 1. 首页「打开推送通知」弹窗：关闭 notify 开关（data 缺失/为空时不报错）
+^https://api\.bilibili\.com/x/push/popup/setting response-body-json-jq '.data |= ((. // {}) | .notify = false)'
+
+# 2. 播放页免流套餐横幅（gRPC TFInfo）：mock 空消息 + grpc-status 0，覆盖四个调用域名
+response if ${url} ~= /^https:\/\/(app\.bilibili\.com|grpc\.biliapi\.net|app\.biliapi\.com|app\.biliapi\.net)\/bilibili\.app\.view\.v1\.View\/TFInfo$/ then response.body.mock("text", "AAAAAAA=", 200, true) | response.header.set("grpc-status", "0")
+
+[Mitm]
+hostname = api.bilibili.com, app.bilibili.com, grpc.biliapi.net, app.biliapi.com, app.biliapi.net
