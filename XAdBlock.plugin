@@ -1,0 +1,31 @@
+#!name=X网页版去广告
+#!desc=移除 X（Twitter）网页版主页时间线中的推广帖子和广告轮播，适用于 Safari 或添加到主屏幕的网页应用。可选隐藏「推荐关注」和私信提示模块。X 原生应用使用证书固定，不支持。
+#!author=SNyifei
+#!icon=https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/App-Icons/x.png
+#!tag=去广告
+#!date=2026-12-25
+#!version=1.0
+#!loon_version=3.3.4(898)
+
+# ==================== 更新记录 ====================
+# V1.0  2026-12-25
+#   首发。基于 devchristian1337 的 X AdBlock 插件汉化并入库，
+#   脚本同步至本仓库 scripts/x-adblock.js（原作者 devchristian1337）。
+#   原理：过滤 x.com 的 HomeTimeline / HomeLatestTimeline GraphQL 响应，
+#   丢弃标记为推广的条目与广告轮播模块，不触碰游标与分页。
+#   注意：仅适用于 Safari 网页版或主屏幕网页应用；X 原生应用
+#   在 api.x.com 使用证书固定，无法解密，不支持。
+# =================================================
+
+[Argument]
+remove_promoted = switch,true,tag=移除推广帖子,desc=移除时间线中标记为推广的条目，包括单条帖子和会话模块内的推广内容。ID 以 promoted 开头的条目始终移除
+remove_ad_carousels = switch,true,tag=移除广告轮播,desc=移除时间线中的轮播模块，即 X 用于多卡片广告的形式
+remove_who_to_follow = switch,false,tag=隐藏「推荐关注」,desc=移除时间线中的「推荐关注」推荐模块
+remove_message_prompt = switch,false,tag=隐藏私信提示,desc=移除时间线中的私信提示和收件箱模块
+debug = switch,false,tag=调试日志,desc=在 Loon 脚本日志中为每条时间线响应写一行，记录每条规则移除的条目数
+
+[Script]
+http-response ^https:\/\/x\.com\/(i\/api\/)?graphql\/[^/]+\/(HomeTimeline|HomeLatestTimeline) script-path=https://raw.githubusercontent.com/snyifei/Loon-Plugins/main/scripts/x-adblock.js,requires-body=true,binary-body-mode=false,timeout=10,argument=[{remove_promoted},{remove_ad_carousels},{remove_who_to_follow},{remove_message_prompt},{debug}],tag=X时间线去广告
+
+[Mitm]
+hostname = x.com
