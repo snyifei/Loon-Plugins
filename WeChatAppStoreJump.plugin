@@ -1,15 +1,13 @@
 #!name=微信AppStore跳转
-#!desc=微信里打开 App Store 链接直接跳转：apps.apple.com 走兜底切换避免直连卡死，微信外部链接跳过中间页
+#!desc=微信里打开 App Store 链接：拦截 apps.apple.com，Loon 弹窗点击跳转，不等微信加载
 #!author=SNyifei
 #!tag=功能增强
 #!date=2026-12-28
-#!version=1.0
-
-[Rule]
-DOMAIN,apps.apple.com,兜底切换
+#!version=1.1
 
 [Script]
+http-response ^https:\/\/apps\.apple\.com\/ script-path=https://raw.githubusercontent.com/snyifei/Loon-Plugins/main/scripts/wechat-appstore-jump.js,requires-body=false,timeout=10,tag=微信AppStore弹窗跳转
 http-response ^https:\/\/(weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\? script-path=https://raw.githubusercontent.com/Moli-X/Resources/main/Script/Wechat.js,requires-body=true,timeout=10,tag=微信外部链接解锁
 
 [MitM]
-hostname = weixin110.qq.com, security.wechat.com
+hostname = apps.apple.com, weixin110.qq.com, security.wechat.com
