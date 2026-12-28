@@ -71,6 +71,14 @@ function processEntry(entry, config, stats) {
 
   if (id.indexOf("cursor-") === 0) return "keep";
 
+  if (config.removePromotedTweets) {
+    var rawEntry = "";
+    try { rawEntry = JSON.stringify(entry); } catch (e) {}
+    if (rawEntry.indexOf("promotedMetadata") !== -1 || rawEntry.indexOf("\"promoted\"") !== -1) {
+      stats.promotedItem++;
+      return "drop";
+    }
+  }
   if (id.indexOf("promoted") === 0) {
     stats.promotedId++;
     return "drop";
@@ -163,22 +171,6 @@ function run() {
     emptiedModules: 0, carousel: 0, whoToFollow: 0, messagePrompt: 0,
   };
   walk(data, config, stats, 0);
-  // TEMP DEBUG 2026-12-28: log entry markers to find new ad format
-  try {
-    var dbg = [];
-    (function scan(node, depth) {
-      if (!node || typeof node !== "object" || depth > 12) return;
-      if (Array.isArray(node)) { node.forEach(function (n) { scan(n, depth + 1); }); return; }
-      if (node.entryId) {
-        var c = node.content || {};
-        var ic = c.itemContent || {};
-        dbg.push(node.entryId + "|" + (c.__typename || "") + "|" + (c.displayType || "") + "|" + Object.keys(ic).join(","));
-      }
-      if (node.entry && node.entry.entryId) dbg.push("REPLACE:" + node.entry.entryId);
-      for (var k in node) if (Object.prototype.hasOwnProperty.call(node, k)) scan(node[k], depth + 1);
-    })(data, 0);
-    console.log(TAG + " DEBUG entries: " + dbg.join(" ;; "));
-  } catch (e) { console.log(TAG + " DEBUG error " + e); }
   if (config.debug) {
     console.log(TAG + ": entries " + stats.total + ", removed " + stats.removed +
       " (promoted id " + stats.promotedId + ", promoted item " + stats.promotedItem +
