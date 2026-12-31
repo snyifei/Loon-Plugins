@@ -1,11 +1,11 @@
 #!name=哔哩哔哩屏蔽推送弹窗
-#!desc=屏蔽首页「打开推送通知」弹窗、青少年模式弹窗，以及播放页底部「我要免流 / 大会员+15G专属流量」免流套餐推广横幅，不影响视频播放与账号功能。
+#!desc=屏蔽首页「打开推送通知」弹窗、青少年模式/防沉迷弹窗，以及播放页底部「我要免流 / 大会员+15G专属流量」免流套餐推广横幅，不影响视频播放与账号功能。
 #!author=SNyifei
 #!homepage=https://github.com/snyifei/Loon-Plugins
 #!icon=https://raw.githubusercontent.com/snyifei/Loon-Plugins/main/icons/Bilibili.png
 #!tag=去广告
 #!date=2026-12-31
-#!version=1.3
+#!version=1.4
 
 # ==================== 更新记录 ====================
 # V1.0  2026-12-23
@@ -34,6 +34,12 @@
 #      mock 返回 teenagers 模式未开启状态（字段 f5.f1=0，参考公开插件
 #      fmz200/wool_scripts 与 Maasea Bilibili Helper 的处理），App 不再弹
 #      青少年模式提醒。
+#
+# V1.4  2026-12-31
+#   新增屏蔽防沉迷弹窗：app.bilibili.com/x/v2/anti_addiction/aggregation/status
+#   （与 Teenagers/ModeStatus 同批请求，2026-12-31 请求记录确认）。
+#   公开插件无现成处理；mock 返回 code=0、data 为空对象，即无防沉迷
+#   限制状态，App 不弹提醒，也不触发异常重试。
 # =================================================
 
 [Rewrite]
@@ -43,7 +49,10 @@
 # 2. 青少年模式弹窗（gRPC Teenagers/ModeStatus）：mock 未开启状态，覆盖四个调用域名
 response if ${url} ~= /^https:\/\/(app\.bilibili\.com|grpc\.biliapi\.net|app\.biliapi\.com|app\.biliapi\.net)\/bilibili\.app\.interface\.v1\.Teenagers\/ModeStatus$/ then response.body.mock("text", "AAAAABMKEQgCEgl0ZWVuYWdlcnMgAioA", 200, true) | response.header.set("grpc-status", "0")
 
-# 3. 播放页免流套餐横幅（gRPC TFInfo）：mock 空消息 + grpc-status 0，覆盖四个调用域名
+# 3. 防沉迷弹窗：mock 无限制状态（data 空对象）
+response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/v2\/anti_addiction\/aggregation\/status(?:\?|$)/ then response.body.mock("json", `{"code":0,"message":"0","ttl":1,"data":{}}`, 200)
+
+# 4. 播放页免流套餐横幅（gRPC TFInfo）：mock 空消息 + grpc-status 0，覆盖四个调用域名
 response if ${url} ~= /^https:\/\/(app\.bilibili\.com|grpc\.biliapi\.net|app\.biliapi\.com|app\.biliapi\.net)\/bilibili\.app\.view\.v1\.View\/TFInfo$/ then response.body.mock("text", "AAAAAAA=", 200, true) | response.header.set("grpc-status", "0")
 
 [Mitm]
