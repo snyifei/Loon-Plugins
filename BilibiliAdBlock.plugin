@@ -1,11 +1,11 @@
-#!name=哔哩哔哩去广告
-#!desc=屏蔽首页「打开推送通知」弹窗，以及播放页底部「我要免流 / 大会员+15G专属流量」免流套餐推广横幅，不影响视频播放与账号功能。
+#!name=哔哩哔哩屏蔽推送弹窗
+#!desc=屏蔽首页「打开推送通知」弹窗、青少年模式弹窗，以及播放页底部「我要免流 / 大会员+15G专属流量」免流套餐推广横幅，不影响视频播放与账号功能。
 #!author=SNyifei
 #!homepage=https://github.com/snyifei/Loon-Plugins
 #!icon=https://raw.githubusercontent.com/snyifei/Loon-Plugins/main/icons/Bilibili.png
 #!tag=去广告
 #!date=2026-12-31
-#!version=1.2
+#!version=1.3
 
 # ==================== 更新记录 ====================
 # V1.0  2026-12-23
@@ -25,13 +25,25 @@
 #
 # V1.2  2026-12-31
 #   规则无改动。头部新增 #!homepage 指向 GitHub 仓库。
+#
+# V1.3  2026-12-31
+#   1. 插件改名「哔哩哔哩屏蔽推送弹窗」，贴合实际功能。
+#   2. 新增屏蔽青少年模式弹窗：gRPC 接口
+#      bilibili.app.interface.v1.Teenagers/ModeStatus
+#      （经 grpc.biliapi.net / app.bilibili.com / app.biliapi.com / app.biliapi.net 调用），
+#      mock 返回 teenagers 模式未开启状态（字段 f5.f1=0，参考公开插件
+#      fmz200/wool_scripts 与 Maasea Bilibili Helper 的处理），App 不再弹
+#      青少年模式提醒。
 # =================================================
 
 [Rewrite]
 # 1. 首页「打开推送通知」弹窗：关闭 notify 开关（data 缺失/为空时不报错）
 ^https://api\.bilibili\.com/x/push/popup/setting response-body-json-jq '.data |= ((. // {}) | .notify = false)'
 
-# 2. 播放页免流套餐横幅（gRPC TFInfo）：mock 空消息 + grpc-status 0，覆盖四个调用域名
+# 2. 青少年模式弹窗（gRPC Teenagers/ModeStatus）：mock 未开启状态，覆盖四个调用域名
+response if ${url} ~= /^https:\/\/(app\.bilibili\.com|grpc\.biliapi\.net|app\.biliapi\.com|app\.biliapi\.net)\/bilibili\.app\.interface\.v1\.Teenagers\/ModeStatus$/ then response.body.mock("text", "AAAAABMKEQgCEgl0ZWVuYWdlcnMgAioA", 200, true) | response.header.set("grpc-status", "0")
+
+# 3. 播放页免流套餐横幅（gRPC TFInfo）：mock 空消息 + grpc-status 0，覆盖四个调用域名
 response if ${url} ~= /^https:\/\/(app\.bilibili\.com|grpc\.biliapi\.net|app\.biliapi\.com|app\.biliapi\.net)\/bilibili\.app\.view\.v1\.View\/TFInfo$/ then response.body.mock("text", "AAAAAAA=", 200, true) | response.header.set("grpc-status", "0")
 
 [Mitm]
