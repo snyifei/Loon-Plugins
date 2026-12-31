@@ -1,6 +1,7 @@
 #!name=微信AppStore跳转
 #!desc=微信里打开 App Store 链接：拦截 apps.apple.com，Loon 弹窗点击跳转，不等微信加载
 #!author=SNyifei
+#!homepage=https://github.com/snyifei/Loon-Plugins
 #!tag=功能增强
 #!date=2026-12-28
 #!version=1.3

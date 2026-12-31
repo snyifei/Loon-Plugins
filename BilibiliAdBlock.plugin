@@ -1,10 +1,11 @@
 #!name=哔哩哔哩去广告
 #!desc=屏蔽首页「打开推送通知」弹窗，以及播放页底部「我要免流 / 大会员+15G专属流量」免流套餐推广横幅，不影响视频播放与账号功能。
 #!author=SNyifei
+#!homepage=https://github.com/snyifei/Loon-Plugins
 #!icon=https://raw.githubusercontent.com/snyifei/Loon-Plugins/main/icons/Bilibili.png
 #!tag=去广告
-#!date=2026-12-23
-#!version=1.1
+#!date=2026-12-31
+#!version=1.2
 
 # ==================== 更新记录 ====================
 # V1.0  2026-12-23
@@ -21,6 +22,9 @@
 #
 # V1.1  2026-12-23
 #   规则无改动。补充官方蓝色 TV 图标（icons/Bilibili.png，144x144）。
+#
+# V1.2  2026-12-31
+#   规则无改动。头部新增 #!homepage 指向 GitHub 仓库。
 # =================================================
 
 [Rewrite]
