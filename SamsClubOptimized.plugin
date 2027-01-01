@@ -1,5 +1,5 @@
 #!name = 山姆去广告（优化版）
-#!desc = 脚本引用杏九原版，仅收窄匹配范围到脚本实际处理的接口，避免购物车等大响应被无谓解析
+#!desc = v1.1 · 脚本引用杏九原版，仅收窄匹配范围到脚本实际处理的接口，避免购物车等大响应被无谓解析
 #!author = SNyifei（脚本：杏九）
 #!homepage = https://github.com/snyifei/Loon-Plugins
 #!tag = 去广告

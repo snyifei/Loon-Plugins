@@ -1,5 +1,5 @@
 #!name=X网页版去广告
-#!desc=移除 X（Twitter）网页版主页时间线中的推广帖子和广告轮播，适用于 Safari 或添加到主屏幕的网页应用。可选隐藏「推荐关注」和私信提示模块。X 原生应用使用证书固定，不支持。
+#!desc=v1.3 · 移除 X（Twitter）网页版主页时间线中的推广帖子和广告轮播，适用于 Safari 或添加到主屏幕的网页应用。可选隐藏「推荐关注」和私信提示模块。X 原生应用使用证书固定，不支持。
 #!author=SNyifei
 #!homepage=https://github.com/snyifei/Loon-Plugins
 #!icon=https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/App-Icons/x.png

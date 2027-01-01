@@ -1,5 +1,5 @@
 #!name=美团去广告
-#!desc=移除美团开屏广告、首页信息流推广、搜索热词与个人中心推广，拦截 HTTPDNS 与广告上报域名。来源 ZenmoFeiShi/Qx，Loon 适配版。大众点评去广告需搭配本插件使用。
+#!desc=v1.1 · 移除美团开屏广告、首页信息流推广、搜索热词与个人中心推广，拦截 HTTPDNS 与广告上报域名。来源 ZenmoFeiShi/Qx，Loon 适配版。大众点评去广告需搭配本插件使用。
 #!author=SNyifei
 #!homepage=https://github.com/snyifei/Loon-Plugins
 #!tag=去广告

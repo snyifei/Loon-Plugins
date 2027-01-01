@@ -1,5 +1,5 @@
 #!name = JavDB去广告
-#!desc = 屏蔽抓包中查到的全部广告、横幅、启动公告与激活上报：首页中部（index_top）、磁力页顶部（magnets_top / web_magnets_top）、开屏广告（splash_ad）、启动公告（NOTICE）、影片详情页 VIP 横幅（show_vip_banner）、个人页付费横幅（banner_type）、广告图片资源，以及激活上报日志。要求 Loon 3.2.4 及以上版本。
+#!desc = v2.6 · 屏蔽抓包中查到的全部广告、横幅、启动公告与激活上报：首页中部（index_top）、磁力页顶部（magnets_top / web_magnets_top）、开屏广告（splash_ad）、启动公告（NOTICE）、影片详情页 VIP 横幅（show_vip_banner）、个人页付费横幅（banner_type）、广告图片资源，以及激活上报日志。要求 Loon 3.2.4 及以上版本。
 #!author = SNyifei
 #!homepage = https://github.com/snyifei/Loon-Plugins
 #!icon = https://raw.githubusercontent.com/snyifei/Loon-Plugins/main/icons/JavDB.png
