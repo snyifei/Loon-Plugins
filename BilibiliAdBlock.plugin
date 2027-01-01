@@ -1,11 +1,11 @@
 #!name=哔哩哔哩屏蔽推送弹窗
-#!desc=屏蔽首页「打开推送通知」弹窗、青少年模式/防沉迷弹窗，以及播放页底部「我要免流 / 大会员+15G专属流量」免流套餐推广横幅，不影响视频播放与账号功能。
+#!desc=屏蔽首页「打开推送通知」弹窗，以及播放页底部「我要免流 / 大会员+15G专属流量」免流套餐推广横幅，不影响视频播放与账号功能。
 #!author=SNyifei
 #!homepage=https://github.com/snyifei/Loon-Plugins
 #!icon=https://raw.githubusercontent.com/snyifei/Loon-Plugins/main/icons/Bilibili.png
 #!tag=去广告
-#!date=2026-12-31
-#!version=1.4
+#!date=2027-01-01
+#!version=1.5
 
 # ==================== 更新记录 ====================
 # V1.0  2026-12-23
@@ -40,19 +40,19 @@
 #   （与 Teenagers/ModeStatus 同批请求，2026-12-31 请求记录确认）。
 #   公开插件无现成处理；mock 返回 code=0、data 为空对象，即无防沉迷
 #   限制状态，App 不弹提醒，也不触发异常重试。
+# V1.5  2027-01-01
+#   删除 V1.3/V1.4 的青少年模式/防沉迷两条 mock 规则：2027-01-01 实测
+#   两条规则都命中（本地拦截、未走上游）但「未成年人模式」半屏弹窗照弹；
+#   抓包确认 pop/up 返回 data=null、启动响应里无其他未成年字段，可莉插件
+#   同一条 Teenagers mock 长期启用也压不住。判定为 App 本地每日合规提醒，
+#   网络层无法屏蔽，按规矩删除无效规则不留死插件。
 # =================================================
 
 [Rewrite]
 # 1. 首页「打开推送通知」弹窗：关闭 notify 开关（data 缺失/为空时不报错）
 ^https://api\.bilibili\.com/x/push/popup/setting response-body-json-jq '.data |= ((. // {}) | .notify = false)'
 
-# 2. 青少年模式弹窗（gRPC Teenagers/ModeStatus）：mock 未开启状态，覆盖四个调用域名
-response if ${url} ~= /^https:\/\/(app\.bilibili\.com|grpc\.biliapi\.net|app\.biliapi\.com|app\.biliapi\.net)\/bilibili\.app\.interface\.v1\.Teenagers\/ModeStatus$/ then response.body.mock("text", "AAAAABMKEQgCEgl0ZWVuYWdlcnMgAioA", 200, true) | response.header.set("grpc-status", "0")
-
-# 3. 防沉迷弹窗：mock 无限制状态（data 空对象）
-response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/v2\/anti_addiction\/aggregation\/status(?:\?|$)/ then response.body.mock("json", `{"code":0,"message":"0","ttl":1,"data":{}}`, 200)
-
-# 4. 播放页免流套餐横幅（gRPC TFInfo）：mock 空消息 + grpc-status 0，覆盖四个调用域名
+# 2. 播放页免流套餐横幅（gRPC TFInfo）：mock 空消息 + grpc-status 0，覆盖四个调用域名
 response if ${url} ~= /^https:\/\/(app\.bilibili\.com|grpc\.biliapi\.net|app\.biliapi\.com|app\.biliapi\.net)\/bilibili\.app\.view\.v1\.View\/TFInfo$/ then response.body.mock("text", "AAAAAAA=", 200, true) | response.header.set("grpc-status", "0")
 
 [Mitm]
